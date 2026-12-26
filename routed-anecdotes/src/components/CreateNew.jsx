@@ -1,47 +1,53 @@
-import { useState } from "react"
-import { useNavigate } from "react-router"
+import {useNavigate} from 'react-router'
+import {useField,useAnecdotes} from '../hooks'
 
-const CreateNew = ({ addAnecdote }) => {
-  const [content, setContent] = useState("")
-  const [author, setAuthor] = useState("")
-  const [info, setInfo] = useState("")
-  const navigate = useNavigate()
+const CreateNew=()=>{
+  const content=useField('text')
+  const author=useField('text')
+  const info=useField('text')
+  const {addAnecdote}=useAnecdotes()
+  const navigate=useNavigate()
 
-  const handleSubmit = (e) => {
+  const {reset:reset_content,...content_field}=content
+  const {reset:reset_author,...author_field}=author
+  const {reset:reset_info,...info_field}=info
+
+  const handle_submit=async(e)=>{
     e.preventDefault()
-    addAnecdote({ content, author, info, votes: 0 })
-    navigate("/")
+    await addAnecdote({
+      content:content.value,
+      author:author.value,
+      info:info.value,
+      votes:0
+    })
+    navigate('/')
   }
 
-  return (
+  const handle_reset=(e)=>{
+    e.preventDefault()
+    reset_content()
+    reset_author()
+    reset_info()
+  }
+
+  return(
     <div>
       <h2>create a new anecdote</h2>
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handle_submit}>
         <div>
           content
-          <input
-            name="content"
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-          />
+          <input name="content" {...content_field} />
         </div>
         <div>
           author
-          <input
-            name="author"
-            value={author}
-            onChange={(e) => setAuthor(e.target.value)}
-          />
+          <input name="author" {...author_field} />
         </div>
         <div>
           url for more info
-          <input
-            name="info"
-            value={info}
-            onChange={(e) => setInfo(e.target.value)}
-          />
+          <input name="info" {...info_field} />
         </div>
         <button>create</button>
+        <button onClick={handle_reset}>reset</button>
       </form>
     </div>
   )
